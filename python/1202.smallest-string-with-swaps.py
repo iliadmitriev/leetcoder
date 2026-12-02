@@ -1,34 +1,53 @@
-class UnionFind:
-    def __init__(self, size: int) -> None:
-        self.p = list(range(size))
+class DSU:
+    def __init__(self, n: int):
+        self.parent = list(range(n))
+        self.rank = [1] * n
         
     def find(self, x: int) -> int:
-        if x != self.p[x]:
-            self.p[x] = self.find(self.p[x])
-        return self.p[x]
-    
-    def union(self, x, y):
-        self.p[self.find(x)] = self.find(y)
+        while x != self.parent[x]:
+            self.parent[x] = self.parent[self.parent[x]]
+            x = self.parent[x]
+            
+        return x
+        
+    def join(self, x: int, y: int) -> bool:
+        px, py = self.find(x), self.find(y)
+        if px == py:
+            return False
+            
+        if self.rank[px] < self.rank[py]:
+            px, py = py, px
+            
+        self.parent[py] = px
+        self.rank[px] += self.rank[py]
+        self.rank[py] = 0
+        return True
+        
+    def groups(self) -> list[int]:
+        return list(map(self.find, range(len(self.parent))))
+        
 
 class Solution:
-    def smallestStringWithSwaps(self, s: str, pairs: List[List[int]]) -> str:
-        
+    def smallestStringWithSwaps(self, s: str, pairs: list[list[int]]) -> str:
         n = len(s)
-        uf = UnionFind(n)
-        res = []
-        # component index -> list of letters
-        letters = defaultdict(list)
+        dsu = DSU(n)
         
         for x, y in pairs:
-            uf.union(x, y)
+            dsu.join(x, y)
             
-        for i in range(n):
-            letters[uf.find(i)].append(s[i])
-            
-        for m in letters.values():
-            m.sort()
-            
-        for i in range(n):
-            res.append(letters[uf.find(i)].pop(0))
-            
-        return ''.join(res)
+        root = dsu.groups()
+        groups = defaultdict(list)
+        for ch, r in zip(s, root):
+            groups[r].append(ch)
+        for g in groups.values():
+            g.sort(reverse=True)
+        return "".join(groups[r].pop() for r in root)
+        
+        
+        
+        
+        
+        
+        
+        
+        
