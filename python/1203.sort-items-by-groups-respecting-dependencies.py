@@ -1,5 +1,7 @@
 class Solution:
-    def sortItems(self, n: int, m: int, group: List[int], beforeItems: List[List[int]]) -> List[int]:
+    def sortItems(
+        self, n: int, m: int, group: list[int], beforeItems: list[list[int]]
+    ) -> list[int]:
         # if item doesn't belong to any group assign it an unique group id
         for i in range(n):
             if group[i] == -1:
@@ -12,7 +14,7 @@ class Solution:
         item_graph = [[] for _ in range(n)]
         item_indegree = [0] * n
 
-        # init item groups dependency graph and indegree of noodes 
+        # init item groups dependency graph and indegree of noodes
         group_graph = [[] for _ in range(m)]
         group_indegree = [0] * m
 
@@ -28,8 +30,10 @@ class Solution:
                 if group[curr] != group[prev]:
                     group_graph[group[prev]].append(group[curr])
                     group_indegree[group[curr]] += 1
-        
-        def topological_sorting(graph: List[List[int]], indegree: List[int]) -> List[int]:
+
+        def topological_sorting(
+            graph: list[list[int]], indegree: list[int]
+        ) -> list[int]:
             visited = []
             # add to the starting stack state
             # all the nodes from graph with indegree equal to 0
@@ -37,8 +41,12 @@ class Solution:
             while stack:
                 cur = stack.pop()
                 visited.append(cur)
-                for adj in graph[cur]:  # iterate all the nodes adjacent to current with an edge
-                    indegree[adj] -= 1  # reduce their indegree (the current node is visited)
+                for adj in graph[
+                    cur
+                ]:  # iterate all the nodes adjacent to current with an edge
+                    indegree[adj] -= (
+                        1  # reduce their indegree (the current node is visited)
+                    )
                     # if adjacent node indegee is equal to 0 (all its predecessor nodes visited)
                     # then add it to stack
                     if indegree[adj] == 0:
@@ -73,3 +81,4 @@ class Solution:
                 result += item_ordered_by_groups[group_idx]
 
         return result
+
