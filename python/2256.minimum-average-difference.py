@@ -1,10 +1,12 @@
 class Solution:
-    def minimumAverageDifference(self, nums: List[int]) -> int:
+    def minimumAverageDifference(self, nums: list[int]) -> int:
         count = len(nums)
         total = sum(nums)
         acc = 0
+        
         min_diff_avg_idx = 0
-        min_diff_avg = inf
+        min_diff_avg = total
+
         for i in range(count):
             acc += nums[i]
             total -= nums[i]
