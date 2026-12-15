@@ -6,55 +6,39 @@ using namespace std;
 
 class Solution {
 private:
-  typedef vector<vector<int>> Matrix;
-  typedef pair<int, int> Point;
+    typedef vector<vector<int>> Matrix;
+    typedef pair<int, int> Point;
 
-  Point findBoundary(const Matrix &land, Point start, Matrix &visited) {
-    int rows = land.size();
-    int cols = land[0].size();
-
-    queue<Point> q;
-    q.push(start);
-    visited[start.first][start.second] = 1;
-    Point dirs[2] = {{1, 0}, {0, 1}};
-    Point p = start;
-
-    while (!q.empty()) {
-      p = q.front();
-      q.pop();
-
-      for (auto [dy, dx] : dirs) {
-        int y = p.first + dy;
-        int x = p.second + dx;
-
-        if (0 <= y && y < rows && 0 <= x && x < cols && !visited[y][x] &&
-            land[y][x]) {
-          visited[y][x] = 1;
-          q.push({y, x});
+    Point findBoundary(Matrix& land, const int m, const int n, int r, int c) {
+        if (r >= m || c >= n || land[r][c] == 0) {
+            return {-1, -1};
         }
-      }
-    }
 
-    return p;
-  }
+        land[r][c] = 0;
+
+        auto [r1, c1] = findBoundary(land, m, n, r + 1, c);
+        auto [r2, c2] = findBoundary(land, m, n, r, c + 1);
+
+        return {std::max(r, std::max(r1, r2)), std::max(c, std::max(c1, c2))};
+    }
 
 public:
-  vector<vector<int>> findFarmland(vector<vector<int>> &land) {
-    int m = land.size(), n = land[0].size();
-    Matrix visited(m, vector<int>(n, 0));
+    vector<vector<int>> findFarmland(vector<vector<int>>& land) {
+        const int m = land.size(), n = land[0].size();
 
-    Matrix res;
+        Matrix res;
 
-    for (int i = 0; i < m; ++i) {
-      for (int j = 0; j < n; ++j) {
-        if (land[i][j] && !visited[i][j]) {
-          Point p = findBoundary(land, {i, j}, visited);
+        for (int i = 0; i < m; ++i) {
+            for (int j = 0; j < n; ++j) {
+                if (land[i][j] == 0) {
+                    continue;
+                }
 
-          res.push_back({i, j, p.first, p.second});
+                auto [ni, nj] = findBoundary(land, m, n, i, j);
+                res.push_back({i, j, ni, nj});
+            }
         }
-      }
-    }
 
-    return res;
-  }
+        return res;
+    }
 };

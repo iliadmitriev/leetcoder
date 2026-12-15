@@ -1,48 +1,31 @@
 package main
 
-type Point [2]int
 
-var dirs = []Point{{1, 0}, {0, 1}}
+func findFarmlandBound(land [][]int, m, n, r, c int) (int, int) {
+    if r >= m || c >= n || land[r][c] == 0 {
+        return -1, -1
+    }
 
-func findFarmlandBound(land [][]int, start Point, visited [][]bool) Point {
-	maxX, maxY := len(land[0]), len(land)
-	q := []Point{start}
-	visited[start[0]][start[1]] = true
-	var p Point
+    land[r][c] = 0
 
-	for len(q) > 0 {
-		p = q[0]
-		q = q[1:]
+    r1, c1 := findFarmlandBound(land, m, n, r + 1, c)
+    r2, c2 := findFarmlandBound(land, m, n, r, c + 1)        
 
-		for _, d := range dirs {
-			y, x := p[0]+d[0], p[1]+d[1]
-			if x < 0 || x >= maxX || y < 0 || y >= maxY || visited[y][x] || land[y][x] == 0 {
-				continue
-			}
-
-			visited[y][x] = true
-			q = append(q, Point{y, x})
-		}
-	}
-
-	return p
+	return max(r, max(r1, r2)), max(c, max(c1, c2))
 }
 
 func findFarmland(land [][]int) [][]int {
-	maxX, maxY := len(land[0]), len(land)
-	visited := make([][]bool, maxY)
-	for i := range visited {
-		visited[i] = make([]bool, maxX)
-	}
-
+	m, n := len(land), len(land[0])
 	res := [][]int{}
 
-	for y := 0; y < maxY; y++ {
-		for x := 0; x < maxX; x++ {
-			if land[y][x] == 1 && !visited[y][x] {
-				bound := findFarmlandBound(land, Point{y, x}, visited)
-				res = append(res, []int{y, x, bound[0], bound[1]})
+	for y := 0; y < m; y++ {
+		for x := 0; x < n; x++ {
+			if land[y][x] == 0 {
+				continue
 			}
+
+			ny, nx := findFarmlandBound(land, m, n, y, x)
+			res = append(res, []int{y, x, ny, nx})
 		}
 	}
 
